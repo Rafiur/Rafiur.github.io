@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rafiur Khan | Backend Engineer (Go, Python, AI)</title>
+  <meta name="description" content="Rafiur Khan: backend engineer in Dhaka building production services in Go and Python, event-driven systems and RAG pipelines.">
+  <meta name="author" content="Rafiur Khan">
+  <meta name="theme-color" content="#0a0d12">
+  <link rel="canonical" href="https://rafiur.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rafiur Khan | Backend Engineer">
+  <meta property="og:description" content="Go and Python backend services, event-driven systems and RAG pipelines. Dhaka, Bangladesh.">
+  <meta property="og:url" content="https://rafiur.github.io/">
+  <meta property="og:image" content="https://avatars.githubusercontent.com/u/42866452?v=4">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/600.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    (function () {
+      document.documentElement.className += " js";
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Rafiur Khan",
+    "jobTitle": "Software Engineer",
+    "alumniOf": "BRAC University",
+    "address": { "@type": "PostalAddress", "addressLocality": "Dhaka", "addressCountry": "BD" },
+    "url": "https://rafiur.github.io/",
+    "sameAs": ["https://github.com/Rafiur", "https://www.linkedin.com/in/rafiur-ork/"]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="Back to top">
+        <span class="prompt">rafiur@dhaka</span><span class="dim">:~$</span><span class="cursor" aria-hidden="true"></span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#about">about</a>
+        <a href="#impact">impact</a>
+        <a href="#experience">experience</a>
+        <a href="#projects">projects</a>
+        <a href="#stack">stack</a>
+        <a href="#contact">contact</a>
+      </nav>
+      <div class="tools">
+        <span class="clock" title="Local time in Dhaka (UTC+6)"><span class="dot ok"></span><span id="clock">--:--</span> <span class="dim">DHK</span></span>
+        <button class="kbd-btn" id="open-palette" type="button" aria-label="Open command menu"><kbd>Ctrl</kbd><kbd>K</kbd></button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero wrap" id="top">
+      <div class="hero-left reveal">
+        <div class="avatar-wrap">
+          <img class="avatar" src="https://avatars.githubusercontent.com/u/42866452?v=4" alt="Portrait of Rafiur Khan" width="88" height="88"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='grid';">
+          <div class="avatar-fallback" aria-hidden="true">RK</div>
+        </div>
+        <p class="status-line"><span class="dot ok pulse"></span> online <span class="dim">|</span> AI/ML team @ Takeoff Travels</p>
+        <h1>Rafiur Khan</h1>
+        <p class="tagline">Backend engineer. I build <em>Go</em> and <em>Python</em> services that stay up, stay small, and tell you the truth.</p>
+        <p class="meta-line">
+          <span>Dhaka, Bangladesh</span><span class="sep">/</span><span>UTC+6</span><span class="sep">/</span><span>~3 yrs production</span>
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="#projects">See the work</a>
+          <a class="btn" href="assets/Rafiur_Khan_CV.pdf" data-cv download>Download CV</a>
+          <a class="btn ghost" href="mailto:orkrafiur@gmail.com">Email me</a>
+        </div>
+        <ul class="socials" aria-label="Profiles">
+          <li><a href="https://github.com/Rafiur" target="_blank" rel="noopener">github/Rafiur</a></li>
+          <li><a href="https://www.linkedin.com/in/rafiur-ork/" target="_blank" rel="noopener">linkedin/rafiur-ork</a></li>
+        </ul>
+      </div>
+
+      <div class="hero-right reveal" aria-label="Profile as an API response">
+        <div class="console">
+          <div class="console-bar">
+            <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="console-title">~/portfolio</span>
+          </div>
+          <div class="console-body">
+            <p class="req"><span class="method">GET</span> /api/v1/engineers/rafiur</p>
+            <p class="res"><span class="code-ok">200 OK</span> <span class="dim">|</span> <span id="latency">12</span>ms <span class="dim">| application/json</span></p>
+<pre class="json" id="hero-json"><code>{
+  <span class="k">"name"</span>: <span class="s">"Rafiur Khan"</span>,
+  <span class="k">"role"</span>: <span class="s">"Software Engineer, backend"</span>,
+  <span class="k">"languages"</span>: [<span class="s">"Go"</span>, <span class="s">"Python"</span>, <span class="s">"SQL"</span>],
+  <span class="k">"builds"</span>: [
+    <span class="s">"REST and gRPC services"</span>,
+    <span class="s">"event-driven pipelines"</span>,
+    <span class="s">"RAG systems that abstain"</span>
+  ],
+  <span class="k">"scale"</span>: <span class="s">"200,000+ users"</span>,
+  <span class="k">"best_fix"</span>: <span class="s">"12 GB -> 4.5 GB, zero downtime"</span>,
+  <span class="k">"based_in"</span>: <span class="s">"Dhaka, UTC+6"</span>
+}</code></pre>
+          </div>
+          <div class="gauges">
+            <div class="gauge">
+              <span class="g-label">in production</span>
+              <span class="g-val">~3 yrs, Go + Python</span>
+            </div>
+            <div class="gauge">
+              <span class="g-label">mem</span>
+              <span class="g-bar"><span style="width:37.5%"></span></span>
+              <span class="g-val">4.5/12 GB</span>
+            </div>
+            <div class="gauge">
+              <span class="g-label">last deploy</span>
+              <span class="g-val" id="last-sync">today</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section wrap" id="about">
+      <header class="sec-head reveal">
+        <span class="path">~/portfolio/about</span>
+        <h2><span class="idx">01</span> about</h2>
+      </header>
+      <div class="about-grid reveal">
+        <div class="prose">
+          <p>I'm a software engineer with nearly three years of production work in <strong>Go</strong> and <strong>Python</strong>, on platforms serving more than 200,000 users. Most of my time goes into API design, data modelling, event-driven messaging, and putting LLM features into real backends.</p>
+          <p>I care about what happens after the deploy: memory, latency, failure paths, and whether the system says "I don't know" when it should. I use coding agents every day, and I review and test every change they make before it merges.</p>
+        </div>
+        <ul class="facts">
+          <li><span class="fk">focus</span><span>Backend systems, APIs, applied AI</span></li>
+          <li><span class="fk">current</span><span>AI/ML team, Takeoff Travels</span></li>
+          <li><span class="fk">degree</span><span>BSc CSE, BRAC University</span></li>
+          <li><span class="fk">work style</span><span>Small commits, written decisions, tests first on risky paths</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section class="section wrap" id="impact">
+      <header class="sec-head reveal">
+        <span class="path">~/portfolio/metrics</span>
+        <h2><span class="idx">02</span> impact</h2>
+      </header>
+      <div class="metrics">
+        <article class="metric reveal">
+          <p class="m-val">12 <span class="arrow">&rarr;</span> 4.5 GB</p>
+          <p class="m-cap">Memory of a live recommendation service, cut by about 60% with copy-on-write worker forking, malloc_trim and rolling restarts. Zero downtime.</p>
+        </article>
+        <article class="metric reveal">
+          <p class="m-val">200,000+</p>
+          <p class="m-cap">Users on the CartUp e-commerce platform, where I shipped Python and Go backend services.</p>
+        </article>
+        <article class="metric reveal">
+          <p class="m-val">1,200</p>
+          <p class="m-cap">arXiv papers across 92 categories ingested into my RAG pipeline, with a calibrated abstain threshold.</p>
+        </article>
+        <article class="metric reveal">
+          <p class="m-val">3</p>
+          <p class="m-cap">Message brokers used in production work: Kafka for batched ingestion, NATS for real-time chat, RabbitMQ for jobs.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="section wrap" id="experience">
+      <header class="sec-head reveal">
+        <span class="path">~/portfolio/logs --tail</span>
+        <h2><span class="idx">03</span> experience</h2>
+      </header>
+
+      <ol class="logs">
+        <li class="log reveal">
+          <div class="log-line">
+            <span class="ts">2025-10 &rarr; now</span>
+            <span class="lvl info">INFO</span>
+            <span class="svc">takeoff-travels</span>
+          </div>
+          <div class="log-body">
+            <h3>Junior Software Engineer <span class="at">Technonext Software Ltd. &rarr; Takeoff Travels, Dhaka</span></h3>
+            <p class="note">AI/ML team transferred from Technonext Software Ltd. (US-Bangla Group) to Takeoff Travels, August 2026.</p>
+            <ul>
+              <li>Cut the CartUp recommendation service's memory from 12 GB to 4.5 GB, inside a hard limit, with copy-on-write worker forking, malloc_trim heap release and rolling worker restarts. No downtime.</li>
+              <li>Build and maintain Python and Go backend services and REST APIs for US-Bangla Group platforms, including CartUp (200,000+ users).</li>
+              <li>Used Kafka for high-volume, batched event ingestion in the recommendation service.</li>
+              <li>Integrate LLMs and ML models into production features; restructured prompts to improve output quality, and monitor deployed models for drift.</li>
+              <li>Working on the real-time messaging layer (NATS) of an in-house chat platform.</li>
+              <li>Delivered a company project end to end, from backend services through the frontend.</li>
+            </ul>
+            <p class="tags"><span>Python</span><span>Go</span><span>FastAPI</span><span>Kafka</span><span>NATS</span><span>Redis</span><span>LLM APIs</span></p>
+          </div>
+        </li>
+
+        <li class="log reveal">
+          <div class="log-line">
+            <span class="ts">2024-07 &rarr; 2025-09</span>
+            <span class="lvl info">INFO</span>
+            <span class="svc">gononet</span>
+          </div>
+          <div class="log-body">
+            <h3>Junior Software Engineer <span class="at">Gononet Online Solutions Ltd., Dhaka</span></h3>
+            <ul>
+              <li>Built Go microservices that talk over gRPC, and REST APIs with Echo.</li>
+              <li>Designed PostgreSQL schemas and tuned queries with Bun ORM.</li>
+              <li>Delivered ERP modules and a job portal: authentication, authorization, job posting and application workflows.</li>
+              <li>Worked through code review and branching workflows on several projects at once.</li>
+            </ul>
+            <p class="tags"><span>Go</span><span>gRPC</span><span>Echo</span><span>Bun ORM</span><span>PostgreSQL</span></p>
+          </div>
+        </li>
+
+        <li class="log reveal">
+          <div class="log-line">
+            <span class="ts">2021-11 &rarr; 2022-05</span>
+            <span class="lvl debug">TRAIN</span>
+            <span class="svc">brainstation-23</span>
+          </div>
+          <div class="log-body">
+            <h3>Software Engineer Trainee <span class="at">Brainstation-23, Dhaka</span></h3>
+            <ul>
+              <li>Built a Python web application with REST APIs.</li>
+              <li>Prototyped a stand-up logging tool in Go (Gin).</li>
+            </ul>
+            <p class="tags"><span>Python</span><span>Go</span><span>Gin</span></p>
+          </div>
+        </li>
+
+        <li class="log reveal">
+          <div class="log-line">
+            <span class="ts">2021</span>
+            <span class="lvl ok">BOOT</span>
+            <span class="svc">bracu</span>
+          </div>
+          <div class="log-body">
+            <h3>BSc in Computer Science and Engineering <span class="at">BRAC University, Dhaka</span></h3>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="section wrap" id="projects">
+      <header class="sec-head reveal">
+        <span class="path">~/portfolio/services</span>
+        <h2><span class="idx">04</span> projects</h2>
+      </header>
+
+      <div class="projects">
+        <article class="project featured reveal">
+          <div class="p-head">
+            <span class="pill pill-ok"><span class="dot ok"></span>public</span>
+            <span class="p-kind">Applied AI | RAG</span>
+          </div>
+          <h3>arXiv RAG Pipeline</h3>
+          <p>Ingests 1,200 arXiv papers across 92 categories into PostgreSQL, exposes an aggregation API for charts, and answers free-text questions through a <code>POST /ask</code> endpoint. Retrieval uses pgvector, a cross-encoder reranker, and a calibrated threshold so the system abstains instead of guessing.</p>
+          <ul class="decisions">
+            <li><span>retrieval</span>bge-small embeddings, bge-reranker-base cross-encoder</li>
+            <li><span>generation</span>Gemini 2.5 Flash, answers grounded in retrieved abstracts</li>
+            <li><span>resilience</span>arXiv 429s handled with spacing, Retry-After backoff and a raw-page cache</li>
+            <li><span>delivery</span>Alembic migrations, docker-compose, staged commits from a written brief</li>
+          </ul>
+          <p class="tags"><span>FastAPI</span><span>PostgreSQL 16</span><span>pgvector</span><span>SQLAlchemy 2</span><span>Docker</span></p>
+          <div class="p-links">
+            <a href="https://github.com/Rafiur/arxiv-rag-pipeline" target="_blank" rel="noopener">source &rarr;</a>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <div class="p-head">
+            <span class="pill pill-ok"><span class="dot ok pulse"></span>live</span>
+            <span class="p-kind">Production service</span>
+          </div>
+          <h3>Go URL Shortener</h3>
+          <p>A REST API with a small browser UI. PostgreSQL for persistence, Redis for the hot redirect path, CI on GitHub Actions, deployed with a declarative config.</p>
+          <p class="tags"><span>Go</span><span>Echo</span><span>PostgreSQL (Neon)</span><span>Redis (Upstash)</span><span>Render</span></p>
+          <div class="p-links">
+            <a href="https://go-url-shortener-33xx.onrender.com" target="_blank" rel="noopener">live &rarr;</a>
+            <a href="https://github.com/Rafiur/go-url-shortener" target="_blank" rel="noopener">source &rarr;</a>
+          </div>
+          <p class="fine">Free-tier hosting: the first request after idle can take a few seconds to wake up.</p>
+        </article>
+
+        <article class="project reveal">
+          <div class="p-head">
+            <span class="pill pill-warn"><span class="dot warn"></span>building</span>
+            <span class="p-kind">Applied AI | Bangla</span>
+          </div>
+          <h3>bd-tax-rag</h3>
+          <p>A question-answering assistant over Bangladesh income-tax law, built only on official NBR sources. Uses a Bangla and Banglish embedding model, so people can ask the way they actually type.</p>
+          <p class="tags"><span>Python</span><span>RAG</span><span>bangla-embed-e5-small-banglish</span><span>Gemini</span></p>
+        </article>
+
+        <article class="project reveal">
+          <div class="p-head">
+            <span class="pill pill-warn"><span class="dot warn"></span>building</span>
+            <span class="p-kind">Computer vision</span>
+          </div>
+          <h3>Traffic Vision</h3>
+          <p>Vehicle detection and tracking on Dhaka traffic footage, with OCR for Bangladeshi number plates. Replaces an older YOLOv4 project I fine-tuned on a custom dataset.</p>
+          <p class="tags"><span>Python</span><span>YOLO</span><span>tracking</span><span>OCR</span></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- STACK -->
+    <section class="section wrap" id="stack">
+      <header class="sec-head reveal">
+        <span class="path">~/portfolio/deps.lock</span>
+        <h2><span class="idx">05</span> stack</h2>
+      </header>
+      <div class="stack-grid">
+        <div class="stack-group reveal">
+          <h3>languages</h3>
+          <p>Go, Python, SQL</p>
+        </div>
+        <div class="stack-group reveal">
+          <h3>python</h3>
+          <p>FastAPI, Pydantic, SQLAlchemy, Alembic, asyncio, Celery, pytest</p>
+        </div>
+        <div class="stack-group reveal">
+          <h3>go</h3>
+          <p>Echo, Gin, gRPC, Bun ORM, Go testing</p>
+        </div>
+        <div class="stack-group reveal">
+          <h3>data</h3>
+          <p>PostgreSQL, pgvector, MongoDB, Redis</p>
+        </div>
+        <div class="stack-group reveal">
+          <h3>messaging</h3>
+          <p>Kafka, NATS, RabbitMQ</p>
+        </div>
+        <div class="stack-group reveal">
+          <h3>ai</h3>
+          <p>LLM APIs (Gemini, Claude, OpenAI), embeddings, rerankers, RAG evaluation, drift monitoring, YOLO fine-tuning</p>
+        </div>
+        <div class="stack-group reveal">
+          <h3>delivery</h3>
+          <p>Docker, docker-compose, GitHub Actions, Linux, Git, code review</p>
+        </div>
+        <div class="stack-group reveal">
+          <h3>auth</h3>
+          <p>JWT, role-based access control, input validation</p>
+        </div>
+      </div>
+
+      <div class="now reveal">
+        <p class="now-head"><span class="lvl warn">WARN</span> learning, not claiming yet</p>
+        <p class="tags"><span>Go internals: GC, escape analysis, profiling</span><span>Kubernetes</span><span>AWS</span><span>React</span><span>LangChain / LlamaIndex</span></p>
+      </div>
+    </section>
+
+    <!-- SHELL -->
+    <section class="section wrap" id="shell">
+      <header class="sec-head reveal">
+        <span class="path">~/portfolio/shell</span>
+        <h2><span class="idx">06</span> shell</h2>
+      </header>
+      <div class="terminal reveal" id="terminal">
+        <div class="console-bar">
+          <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="console-title">rafiur@dhaka: ~</span>
+        </div>
+        <div class="term-out" id="term-out" aria-live="polite">
+          <p class="dim">Type <b>help</b> to see commands. Try <b>whoami</b>, <b>projects</b> or <b>contact</b>.</p>
+        </div>
+        <form class="term-in" id="term-form" autocomplete="off">
+          <label for="term-input" class="prompt">rafiur@dhaka:~$</label>
+          <input id="term-input" type="text" spellcheck="false" autocapitalize="off" aria-label="Terminal command">
+        </form>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section wrap" id="contact">
+      <header class="sec-head reveal">
+        <span class="path">~/portfolio/contact</span>
+        <h2><span class="idx">07</span> contact</h2>
+      </header>
+      <div class="contact reveal">
+        <p class="contact-lead">Let's talk about backend systems, applied AI, or a role where both matter.</p>
+        <ul class="contact-list">
+          <li>
+            <span class="fk">email</span>
+            <a href="mailto:orkrafiur@gmail.com">orkrafiur@gmail.com</a>
+            <button class="copy" type="button" data-copy="orkrafiur@gmail.com">copy</button>
+          </li>
+          <li>
+            <span class="fk">linkedin</span>
+            <a href="https://www.linkedin.com/in/rafiur-ork/" target="_blank" rel="noopener">linkedin.com/in/rafiur-ork</a>
+            <button class="copy" type="button" data-copy="https://www.linkedin.com/in/rafiur-ork/">copy</button>
+          </li>
+          <li>
+            <span class="fk">github</span>
+            <a href="https://github.com/Rafiur" target="_blank" rel="noopener">github.com/Rafiur</a>
+            <button class="copy" type="button" data-copy="https://github.com/Rafiur">copy</button>
+          </li>
+          <li data-cv-row>
+            <span class="fk">cv</span>
+            <a href="assets/Rafiur_Khan_CV.pdf" data-cv download>Rafiur_Khan_CV.pdf</a>
+            <button class="copy" type="button" data-copy="https://rafiur.github.io/assets/Rafiur_Khan_CV.pdf">copy</button>
+          </li>
+          <li>
+            <span class="fk">location</span>
+            <span>Dhaka, Bangladesh (UTC+6)</span>
+            <button class="copy" type="button" data-copy="Dhaka, Bangladesh (UTC+6)">copy</button>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <p><span class="dim">&copy; <span id="year">2026</span> Rafiur Khan.</span> Static HTML, CSS and JS on GitHub Pages. No trackers.</p>
+    <p class="dim">Press <kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd> to jump anywhere.</p>
+  </footer>
+
+  <!-- COMMAND PALETTE -->
+  <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Command menu" hidden>
+    <div class="palette-box">
+      <input id="palette-input" type="text" placeholder="Jump to a section or run an action..." aria-label="Search commands" autocomplete="off">
+      <ul id="palette-list" role="listbox"></ul>
+      <p class="palette-hint dim"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>Enter</kbd> run <kbd>Esc</kbd> close</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/main.js" defer></script>
+</body>
+</html>

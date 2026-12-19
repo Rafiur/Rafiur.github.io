@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rafiur.github.io/sitemap.xml
