@@ -3,23 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark light">
   <title>404 | Rafiur Khan</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
   <link rel="stylesheet" href="/assets/style.css">
-  <script>try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+  <script src="/assets/theme.js"></script>
 </head>
 <body>
-  <main class="wrap" style="min-height:100vh;display:grid;place-items:center;">
-    <div class="console" style="max-width:520px;width:100%;">
-      <div class="console-bar"><span class="lights"><i></i><i></i><i></i></span><span class="console-title">~/portfolio</span></div>
-      <div class="console-body" style="padding-bottom:18px;">
-        <p class="req"><span class="method">GET</span> <span id="p">/</span></p>
-        <p class="res"><span style="color:#f87171;font-weight:600">404 Not Found</span></p>
+  <main class="wrap nf-main">
+    <div class="console nf-console">
+      <div class="console-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="console-title">~/portfolio</span></div>
+      <div class="console-body">
+        <h1 class="sr-only">Page not found</h1>
+        <p class="req"><span class="method">GET</span> <span id="path">/</span></p>
+        <p class="res"><span class="code-err">404 Not Found</span></p>
         <p class="dim">That route doesn't exist. Head back to the <a href="/">home page</a>.</p>
       </div>
     </div>
   </main>
-  <script>document.getElementById("p").textContent = location.pathname;</script>
+  <script src="/assets/404.js"></script>
 </body>
 </html>

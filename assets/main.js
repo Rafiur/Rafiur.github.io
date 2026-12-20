@@ -1,16 +1,15 @@
-/* Rafiur Khan portfolio: interactions only. Content lives in index.html. */
+/* Interactions only. All content lives in index.html: the command menu and the
+   terminal read it from the page, so there is one place to edit and nothing to keep in sync. */
 (function () {
   "use strict";
 
-  var EMAIL = "orkrafiur@gmail.com";
-  var GITHUB = "https://github.com/Rafiur";
-  var LINKEDIN = "https://www.linkedin.com/in/rafiur-ork/";
-  var CV_URL = "assets/Rafiur_Khan_CV.pdf";
-
+  var root = document.documentElement;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var text = function (el) { return el ? el.textContent.replace(/\s+/g, " ").trim() : ""; };
+  var served = location.protocol.indexOf("http") === 0;
 
-  /* ---------- toast ---------- */
+  /* ---------- toast and copy ---------- */
   var toastEl = $("#toast"), toastTimer;
   function toast(msg) {
     toastEl.textContent = msg;
@@ -18,265 +17,383 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1800);
   }
-
-  function copy(text) {
-    var done = function () { toast("copied: " + text); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
-    } else { fallbackCopy(text); done(); }
-  }
-  function fallbackCopy(text) {
+  function fallbackCopy(value) {
     var ta = document.createElement("textarea");
-    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    ta.value = value; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
     document.body.removeChild(ta);
+    return ok;
+  }
+  function copy(value) {
+    var done = function () { toast("copied: " + value); };
+    var failed = function () { toast("copy failed, select it by hand"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(done, function () { (fallbackCopy(value) ? done : failed)(); });
+    } else { (fallbackCopy(value) ? done : failed)(); }
   }
   $$("[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () { copy(b.getAttribute("data-copy")); });
   });
 
-  /* ---------- theme ---------- */
-  function setTheme(t) {
-    document.documentElement.setAttribute("data-theme", t);
-    var meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", t === "light" ? "#f6f5f1" : "#0a0d12");
-    try { localStorage.setItem("theme", t); } catch (e) {}
+  /* ---------- theme (initial value is set by theme.js before first paint) ---------- */
+  var themeMeta = $('meta[name="theme-color"]');
+  function applyTheme(t) {
+    root.setAttribute("data-theme", t);
+    if (themeMeta) themeMeta.setAttribute("content", t === "light" ? "#f6f5f1" : "#0a0d12");
   }
+  function storedTheme() { try { return localStorage.getItem("theme"); } catch (e) { return null; } }
   function toggleTheme() {
-    var cur = document.documentElement.getAttribute("data-theme");
-    setTheme(cur === "light" ? "dark" : "light");
+    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    applyTheme(next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
   }
+  applyTheme(root.getAttribute("data-theme") === "light" ? "light" : "dark");
   $("#theme-toggle").addEventListener("click", toggleTheme);
-
-  /* ---------- clock, uptime, latency ---------- */
-  var clockEl = $("#clock");
-  var fmt;
-  try {
-    fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Dhaka" });
-  } catch (e) { fmt = null; }
-  function tick() { if (fmt) clockEl.textContent = fmt.format(new Date()); }
-  tick(); setInterval(tick, 1000);
-
-
-  var lat = $("#latency");
-  if (lat && window.performance) {
-    var ms = Math.max(8, Math.round(performance.now() % 40));
-    lat.textContent = String(ms);
+  var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)");
+  if (mq && mq.addEventListener) {
+    mq.addEventListener("change", function (e) { if (!storedTheme()) applyTheme(e.matches ? "light" : "dark"); });
   }
 
-  var sync = $("#last-sync");
-  if (sync && document.lastModified) {
-    var d = new Date(document.lastModified);
-    if (!isNaN(d)) sync.textContent = d.toISOString().slice(0, 10);
+  /* ---------- Dhaka clock ---------- */
+  var clockEl = $("#clock"), clockFmt = null;
+  try {
+    clockFmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Dhaka" });
+  } catch (e) {}
+  if (clockEl && clockFmt) {
+    var tick = function () { clockEl.textContent = clockFmt.format(new Date()); };
+    tick(); setInterval(tick, 10000);
+    $("#clock-wrap").hidden = false;
+  }
+
+  /* ---------- hero console: every number shown is measured, none are made up ---------- */
+  var apiLink = $("#api-link");
+  if (apiLink && served && window.fetch && window.performance) {
+    var t0 = performance.now();
+    fetch(apiLink.getAttribute("href"), { cache: "no-store" }).then(function (r) {
+      var status = $("#api-status");
+      status.textContent = r.ok ? "200 OK" : String(r.status);
+      status.className = r.ok ? "code-ok" : "code-err";
+      $("#api-latency").textContent = String(Math.max(1, Math.round(performance.now() - t0)));
+      $("#api-timing").hidden = false;
+    }).catch(function () {});
+  }
+  /* On GitHub Pages the Last-Modified header is the deploy time. */
+  if (served && document.lastModified) {
+    var modified = new Date(document.lastModified);
+    if (!isNaN(modified)) {
+      $("#last-sync").textContent = modified.toISOString().slice(0, 10);
+      $("#deploy-gauge").hidden = false;
+    }
   }
 
   $("#year").textContent = String(new Date().getFullYear());
 
-  /* ---------- hide CV links if the PDF is missing ---------- */
-  if (location.protocol.indexOf("http") === 0 && window.fetch) {
-    fetch(CV_URL, { method: "HEAD" }).then(function (r) {
-      if (!r.ok) hideCv();
-    }).catch(hideCv);
-  }
-  var cvAvailable = true;
-  function hideCv() {
-    cvAvailable = false;
-    $$("[data-cv]").forEach(function (a) { a.style.display = "none"; });
-    $$("[data-cv-row]").forEach(function (r) { r.style.display = "none"; });
+  /* ---------- tenure of the current role ---------- */
+  $$("[data-since]").forEach(function (el) {
+    var m = /^(\d{4})-(\d{2})$/.exec(el.getAttribute("data-since"));
+    if (!m) return;
+    var now = new Date();
+    var months = (now.getFullYear() - Number(m[1])) * 12 + (now.getMonth() + 1 - Number(m[2])) + 1;
+    if (months < 1) return;
+    var y = Math.floor(months / 12), mo = months % 12, parts = [];
+    if (y) parts.push(y + (y === 1 ? " yr" : " yrs"));
+    if (mo) parts.push(mo + (mo === 1 ? " mo" : " mos"));
+    el.textContent = parts.join(" ");
+  });
+
+  /* ---------- avatar fallback ---------- */
+  var avatar = $("#avatar");
+  if (avatar) {
+    var noImg = function () { avatar.parentNode.classList.add("no-img"); };
+    if (avatar.complete && avatar.naturalWidth === 0) noImg();
+    else avatar.addEventListener("error", noImg);
   }
 
-  /* ---------- reveal on scroll ---------- */
+  /* ---------- CV: if the PDF is not deployed, offer the print layout instead of a dead link ---------- */
+  var cvLinks = $$("a[data-cv]");
+  var cvUrl = cvLinks.length ? cvLinks[0].getAttribute("href") : "";
+  var cvAvailable = true;
+  function printPage() { window.print(); }
+  function cvMissing() {
+    cvAvailable = false;
+    $$("[data-cv-row]").forEach(function (row) { row.hidden = true; });
+    cvLinks.forEach(function (a) {
+      if (a.closest("[data-cv-row]")) return;
+      a.textContent = "Print r\u00e9sum\u00e9";
+      a.removeAttribute("download");
+      a.setAttribute("href", "#top");
+      a.setAttribute("role", "button");
+      a.addEventListener("click", function (e) { e.preventDefault(); printPage(); });
+    });
+  }
+  function getCv() {
+    if (cvAvailable && cvUrl) location.href = cvUrl; else printPage();
+  }
+  if (cvUrl && served && window.fetch) {
+    fetch(cvUrl, { method: "HEAD" }).then(function (r) { if (!r.ok) cvMissing(); }).catch(cvMissing);
+  }
+
+  /* ---------- reveal on scroll and active nav link ---------- */
+  var reveals = $$(".reveal");
   if ("IntersectionObserver" in window) {
+    /* Anything already on screen stays as it is, so nothing visible ever blinks out. */
+    reveals.forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("in");
+    });
+    root.classList.add("reveal-on");
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
-    $$(".reveal").forEach(function (el) { io.observe(el); });
+    reveals.forEach(function (el) { if (!el.classList.contains("in")) io.observe(el); });
+    /* Printing must never catch a section mid-fade. */
+    window.addEventListener("beforeprint", function () {
+      reveals.forEach(function (el) { el.classList.add("in"); });
+    });
 
-    /* active nav link */
-    var links = $$(".nav a");
-    var map = {};
-    links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+    var navLinks = $$(".nav a"), navMap = {};
+    navLinks.forEach(function (a) { navMap[a.getAttribute("href").slice(1)] = a; });
     var navIo = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting && map[en.target.id]) {
-          links.forEach(function (a) { a.classList.remove("active"); });
-          map[en.target.id].classList.add("active");
-        }
+        if (!en.isIntersecting || !navMap[en.target.id]) return;
+        navLinks.forEach(function (a) { a.classList.remove("active"); a.removeAttribute("aria-current"); });
+        navMap[en.target.id].classList.add("active");
+        navMap[en.target.id].setAttribute("aria-current", "true");
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
     $$("main section[id]").forEach(function (s) { navIo.observe(s); });
-  } else {
-    $$(".reveal").forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* ---------- command palette ---------- */
+  function goTo(id) {
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView();
+    return !!el;
+  }
+
+  /* ---------- command menu (built from the page) ---------- */
   var palette = $("#palette"), pInput = $("#palette-input"), pList = $("#palette-list");
-  var sel = 0, filtered = [];
-  function go(id) { return function () { var el = document.getElementById(id); if (el) el.scrollIntoView(); }; }
-  var commands = [
-    { label: "About", hint: "section", run: go("about") },
-    { label: "Impact", hint: "section", run: go("impact") },
-    { label: "Experience", hint: "section", run: go("experience") },
-    { label: "Projects", hint: "section", run: go("projects") },
-    { label: "Stack", hint: "section", run: go("stack") },
-    { label: "Shell", hint: "section", run: function () { go("shell")(); setTimeout(function () { $("#term-input").focus(); }, 300); } },
-    { label: "Contact", hint: "section", run: go("contact") },
-    { label: "Copy email", hint: EMAIL, run: function () { copy(EMAIL); } },
-    { label: "Download CV", hint: "pdf", run: function () { if (cvAvailable) location.href = CV_URL; else toast("CV not uploaded yet"); } },
-    { label: "Open GitHub", hint: "github.com/Rafiur", run: function () { window.open(GITHUB, "_blank", "noopener"); } },
-    { label: "Open LinkedIn", hint: "rafiur-ork", run: function () { window.open(LINKEDIN, "_blank", "noopener"); } },
-    { label: "Toggle theme", hint: "light / dark", run: toggleTheme }
-  ];
+  var sel = 0, filtered = [], lastFocus = null;
+  var contactHref = function (key) { var a = $('[data-contact="' + key + '"] a'); return a ? a.href : ""; };
+  var email = text($('[data-contact="email"] a'));
+
+  var commands = $$("main section[id]").filter(function (s) { return s.id !== "top"; }).map(function (s) {
+    var label = text($("h2", s)).replace(/^\d+\s*/, "");
+    return {
+      label: label.charAt(0).toUpperCase() + label.slice(1), hint: "section",
+      run: function () {
+        goTo(s.id);
+        if (s.id === "shell") setTimeout(function () { $("#term-input").focus({ preventScroll: true }); }, 400);
+      }
+    };
+  });
+  commands.push({ label: "Case study: 12 GB to 4.5 GB", hint: "impact", run: function () { goTo("case-study"); } });
+  $$(".project").forEach(function (p) {
+    $$(".p-links a", p).forEach(function (a) {
+      commands.push({
+        label: "Open " + text($("h3", p)) + " (" + text(a).replace(/[^a-z ]/gi, "").trim() + ")",
+        hint: a.hostname, run: function () { window.open(a.href, "_blank", "noopener"); }
+      });
+    });
+  });
+  if (email) commands.push({ label: "Copy email", hint: email, run: function () { copy(email); } });
+  commands.push({ label: "Download CV", hint: "pdf or print", run: getCv });
+  ["github", "linkedin"].forEach(function (key) {
+    var href = contactHref(key);
+    if (href) commands.push({
+      label: "Open " + (key === "github" ? "GitHub" : "LinkedIn"), hint: text($('[data-contact="' + key + '"] a')),
+      run: function () { window.open(href, "_blank", "noopener"); }
+    });
+  });
+  commands.push({ label: "Print this page", hint: "one-file résumé", run: printPage });
+  commands.push({ label: "Toggle theme", hint: "light / dark", run: toggleTheme });
+
+  function mark() {
+    $$("li[role=option]", pList).forEach(function (li, i) {
+      li.setAttribute("aria-selected", i === sel ? "true" : "false");
+      if (i === sel) { pInput.setAttribute("aria-activedescendant", li.id); li.scrollIntoView({ block: "nearest" }); }
+    });
+  }
   function renderPalette() {
     var q = pInput.value.trim().toLowerCase();
     filtered = commands.filter(function (c) { return !q || (c.label + " " + c.hint).toLowerCase().indexOf(q) !== -1; });
     if (sel >= filtered.length) sel = 0;
-    pList.innerHTML = "";
+    pList.textContent = "";
+    pInput.removeAttribute("aria-activedescendant");
+    if (!filtered.length) {
+      var none = document.createElement("li");
+      none.className = "empty"; none.textContent = "No matching command";
+      pList.appendChild(none);
+      return;
+    }
     filtered.forEach(function (c, i) {
       var li = document.createElement("li");
+      li.id = "pal-" + i;
       li.setAttribute("role", "option");
-      li.setAttribute("aria-selected", i === sel ? "true" : "false");
       var a = document.createElement("span"); a.textContent = c.label;
       var b = document.createElement("span"); b.className = "hint"; b.textContent = c.hint;
       li.appendChild(a); li.appendChild(b);
-      li.addEventListener("mouseenter", function () { sel = i; mark(); });
+      li.addEventListener("mousemove", function () { if (sel !== i) { sel = i; mark(); } });
       li.addEventListener("click", function () { runSel(i); });
       pList.appendChild(li);
     });
+    mark();
   }
-  function mark() { $$("li", pList).forEach(function (li, i) { li.setAttribute("aria-selected", i === sel ? "true" : "false"); }); }
-  function runSel(i) { var c = filtered[i]; closePalette(); if (c) c.run(); }
-  function openPalette() { palette.hidden = false; pInput.value = ""; sel = 0; renderPalette(); pInput.focus(); }
-  function closePalette() { palette.hidden = true; }
+  function openPalette() {
+    lastFocus = document.activeElement;
+    palette.hidden = false; pInput.value = ""; sel = 0;
+    renderPalette(); pInput.focus();
+  }
+  function closePalette(restoreFocus) {
+    palette.hidden = true;
+    if (restoreFocus !== false && lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  function runSel(i) { var c = filtered[i]; closePalette(false); if (c) c.run(); }
 
   $("#open-palette").addEventListener("click", openPalette);
-  palette.addEventListener("click", function (e) { if (e.target === palette) closePalette(); });
+  palette.addEventListener("mousedown", function (e) { if (e.target === palette) closePalette(); });
   pInput.addEventListener("input", function () { sel = 0; renderPalette(); });
   pInput.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowDown") { e.preventDefault(); sel = (sel + 1) % Math.max(1, filtered.length); mark(); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); sel = (sel - 1 + filtered.length) % Math.max(1, filtered.length); mark(); }
-    else if (e.key === "Enter") { e.preventDefault(); runSel(sel); }
-    else if (e.key === "Escape") { closePalette(); }
+    var n = filtered.length;
+    if (e.key === "ArrowDown") { e.preventDefault(); if (n) { sel = (sel + 1) % n; mark(); } }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (n) { sel = (sel - 1 + n) % n; mark(); } }
+    else if (e.key === "Enter") { e.preventDefault(); if (n) runSel(sel); }
+    else if (e.key === "Tab") { e.preventDefault(); } /* the input is the only focusable element in the dialog */
   });
   document.addEventListener("keydown", function (e) {
-    var typing = /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName);
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); palette.hidden ? openPalette() : closePalette(); }
-    else if (e.key === "/" && !typing && palette.hidden) { e.preventDefault(); openPalette(); }
-    else if (e.key === "Escape" && !palette.hidden) { closePalette(); }
+    var active = document.activeElement;
+    var typing = !!active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable);
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (palette.hidden) openPalette(); else closePalette();
+    } else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && palette.hidden) {
+      e.preventDefault(); openPalette();
+    } else if (e.key === "Escape" && !palette.hidden) {
+      closePalette();
+    }
   });
-  /* show Cmd on Mac */
   if (/Mac|iPhone|iPad/.test(navigator.platform || "")) {
     $$("kbd").forEach(function (k) { if (k.textContent === "Ctrl") k.textContent = "\u2318"; });
   }
 
-  /* ---------- terminal ---------- */
+  /* ---------- terminal (prints what the page already says) ---------- */
   var out = $("#term-out"), form = $("#term-form"), input = $("#term-input");
-  var history = [], hIdx = 0;
+  var promptText = text($("label", form)) + " ";
+  var past = [], pastIdx = 0;
 
-  var T = {
-    help: [
-      "commands:",
-      "  whoami       short intro",
-      "  experience   where I've worked",
-      "  projects     what I've built",
-      "  stack        tools I use in production",
-      "  learning     what I'm working on next",
-      "  contact      how to reach me",
-      "  cv           download my CV",
-      "  theme        toggle light / dark",
-      "  clear        clear the screen"
-    ],
-    whoami: [
-      "Rafiur Khan, backend engineer in Dhaka (UTC+6).",
-      "~3 years shipping Go and Python services; platforms with 200,000+ users.",
-      "I like small memory footprints, honest error paths, and RAG systems that abstain."
-    ],
-    experience: [
-      "2025-10 -> now    Junior Software Engineer  Technonext -> Takeoff Travels (AI/ML team)",
-      "2024-07 -> 2025-09 Junior Software Engineer  Gononet Online Solutions",
-      "2021-11 -> 2022-05 Software Engineer Trainee Brainstation-23"
-    ],
-    projects: [
-      "[public]   arxiv-rag-pipeline  FastAPI, pgvector, reranker, calibrated abstain",
-      "[live]     go-url-shortener    Go, Echo, PostgreSQL, Redis, GitHub Actions",
-      "[building] bd-tax-rag          RAG over Bangladesh income-tax law (Bangla + Banglish)",
-      "[building] traffic-vision      YOLO detection, tracking, BD number-plate OCR"
-    ],
-    stack: [
-      "go:        Echo, Gin, gRPC, Bun ORM",
-      "python:    FastAPI, Pydantic, SQLAlchemy, Alembic, asyncio, Celery, pytest",
-      "data:      PostgreSQL, pgvector, MongoDB, Redis",
-      "messaging: Kafka, NATS, RabbitMQ",
-      "delivery:  Docker, GitHub Actions, Linux"
-    ],
-    learning: [
-      "Go internals (GC, escape analysis, profiling), Kubernetes, AWS, React, LangChain / LlamaIndex."
-    ],
-    contact: [
-      "email:    " + EMAIL,
-      "linkedin: linkedin.com/in/rafiur-ork",
-      "github:   github.com/Rafiur"
-    ]
+  function table(rows) {
+    var width = rows.reduce(function (w, r) { return Math.max(w, r[0].length); }, 0);
+    return rows.map(function (r) { return r[0] + new Array(width - r[0].length + 3).join(" ") + r[1]; });
+  }
+  var sectionIds = function () { return $$("main section[id]").map(function (s) { return s.id; }).filter(function (id) { return id !== "top"; }); };
+
+  var views = {
+    whoami: function () {
+      return [
+        text($("h1")) + ". " + text($(".eyebrow")) + ".",
+        text($(".tagline")),
+        $$(".meta-line span:not(.sep)").map(text).join(" / ")
+      ];
+    },
+    experience: function () {
+      return table($$(".log").map(function (li) {
+        return [text($(".ts", li)), text($(".role", li)) + ", " + text($(".at", li))];
+      }));
+    },
+    projects: function () {
+      return table($$(".project").map(function (p) {
+        return ["[" + text($(".pill", p)) + "] " + text($("h3", p)), $$(".tags span", p).map(text).join(", ")];
+      }));
+    },
+    stack: function () {
+      return table($$(".stack-group").map(function (g) { return [text($("h3", g)) + ":", text($("p", g))]; }));
+    },
+    learning: function () { return [$$(".now .tags span").map(text).join(", ")]; },
+    contact: function () {
+      return table($$(".contact-list li").filter(function (li) { return !li.hidden; }).map(function (li) {
+        return [text($(".fk", li)) + ":", text(li.children[1])];
+      }));
+    }
   };
+  var help = [
+    ["whoami", "short intro"],
+    ["experience", "where I've worked"],
+    ["projects", "what I've built"],
+    ["stack", "tools I use in production"],
+    ["learning", "what I'm working on next"],
+    ["contact", "how to reach me"],
+    ["cv", "download my CV"],
+    ["ls", "list sections"],
+    ["cd <section>", "jump to a section"],
+    ["theme", "toggle light / dark"],
+    ["clear", "clear the screen"]
+  ];
 
-  function line(text, cls) {
+  function line(value, cls) {
     var p = document.createElement("p");
     if (cls) p.className = cls;
-    p.textContent = text;
+    p.textContent = value;
     out.appendChild(p);
   }
   function echo(cmd) {
     var p = document.createElement("p");
     p.className = "cmd";
-    var b = document.createElement("b"); b.textContent = "rafiur@dhaka:~$ ";
+    var b = document.createElement("b"); b.textContent = promptText;
     p.appendChild(b); p.appendChild(document.createTextNode(cmd));
     out.appendChild(p);
   }
   function run(raw) {
     var cmd = raw.trim();
     echo(cmd);
-    var c = cmd.toLowerCase();
+    var c = cmd.toLowerCase().replace(/\s+/g, " ");
     if (!c) return;
-    if (c === "clear") { out.innerHTML = ""; return; }
-    if (c === "theme") { toggleTheme(); line("theme -> " + document.documentElement.getAttribute("data-theme")); return; }
+    if (c === "clear") { out.textContent = ""; return; }
+    if (c === "help") { line("commands:"); table(help).forEach(function (t) { line("  " + t); }); return; }
+    if (c === "theme") { toggleTheme(); line("theme -> " + root.getAttribute("data-theme")); return; }
     if (c === "cv") {
-      if (cvAvailable) { line("downloading " + CV_URL + " ..."); location.href = CV_URL; }
-      else line("CV not uploaded yet. Email me and I'll send it.", "err");
+      line(cvAvailable && cvUrl ? "downloading " + cvUrl + " ..." : "no PDF deployed yet, opening the print layout instead ...");
+      getCv();
       return;
     }
-    if (c === "sudo hire-me" || c === "sudo hire me") { line("permission granted. opening mail client ..."); location.href = "mailto:" + EMAIL + "?subject=Hello%20Rafiur"; return; }
-    if (c === "ls") { line("about  impact  experience  projects  stack  shell  contact"); return; }
-    if (c.indexOf("cd ") === 0) {
-      var id = c.slice(3).replace(/[^a-z]/g, "");
-      var el = document.getElementById(id);
-      if (el) { el.scrollIntoView(); line("-> " + id); } else line("cd: no such section: " + id, "err");
+    if (c === "sudo hire-me" || c === "sudo hire me") {
+      line("permission granted. opening mail client ...");
+      if (email) location.href = "mailto:" + email + "?subject=" + encodeURIComponent("Hello " + text($("h1")).split(" ")[0]);
       return;
     }
-    if (T[c]) { T[c].forEach(function (t) { line(t); }); return; }
+    if (c === "ls") { line(sectionIds().join("  ")); return; }
+    if (c === "cd" || c.indexOf("cd ") === 0) {
+      var id = c.slice(3).replace(/[^a-z-]/g, "");
+      if (sectionIds().indexOf(id) !== -1 && goTo(id)) line("-> " + id);
+      else line("cd: no such section: " + (id || "(none)") + ". Try 'ls'.", "err");
+      return;
+    }
+    if (views.hasOwnProperty(c)) { views[c]().forEach(function (t) { line(t); }); return; }
     line("command not found: " + cmd + ". Type 'help'.", "err");
   }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var v = input.value;
-    if (v.trim()) { history.push(v); hIdx = history.length; }
+    if (v.trim()) { past.push(v); pastIdx = past.length; }
     run(v);
     input.value = "";
     out.scrollTop = out.scrollHeight;
   });
   input.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowUp" && history.length) { e.preventDefault(); hIdx = Math.max(0, hIdx - 1); input.value = history[hIdx]; }
-    else if (e.key === "ArrowDown" && history.length) { e.preventDefault(); hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] || ""; }
-    else if (e.key === "Tab") {
-      e.preventDefault();
+    if (e.key === "ArrowUp" && past.length) { e.preventDefault(); pastIdx = Math.max(0, pastIdx - 1); input.value = past[pastIdx]; }
+    else if (e.key === "ArrowDown" && past.length) { e.preventDefault(); pastIdx = Math.min(past.length, pastIdx + 1); input.value = past[pastIdx] || ""; }
+    else if (e.key === "Tab" && input.value) {
+      /* Complete only when there is something to complete, so Tab still leaves the field when it is empty. */
       var v = input.value.toLowerCase();
-      var names = Object.keys(T).concat(["clear", "theme", "cv", "ls"]);
+      var names = Object.keys(views).concat(["help", "clear", "theme", "cv", "ls", "cd "]);
       var hit = names.filter(function (n) { return n.indexOf(v) === 0; });
-      if (hit.length === 1) input.value = hit[0];
+      if (hit.length === 1) { e.preventDefault(); input.value = hit[0]; }
     }
   });
-  $("#terminal").addEventListener("click", function (e) { if (e.target.tagName !== "A") input.focus(); });
+  $("#terminal").addEventListener("click", function (e) {
+    if (e.target.tagName !== "A" && !String(window.getSelection())) input.focus({ preventScroll: true });
+  });
 })();

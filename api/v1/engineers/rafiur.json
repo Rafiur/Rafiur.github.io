@@ -1,0 +1,13 @@
+{
+  "name": "Rafiur Khan",
+  "role": "Software Engineer, backend",
+  "languages": ["Go", "Python", "SQL"],
+  "builds": [
+    "REST and gRPC services",
+    "event-driven pipelines",
+    "RAG systems that abstain"
+  ],
+  "scale": "200,000+ users",
+  "best_fix": "12 GB -> 4.5 GB, zero downtime",
+  "based_in": "Dhaka, UTC+6"
+}
